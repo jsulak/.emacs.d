@@ -20,7 +20,7 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 manifest=$2
 
 if [[ $1 == apply ]]; then
-  "$script_dir/backup-org.sh"
+  ORG_BACKUP_FORCE_ARCHIVE=1 "$script_dir/backup-org.sh"
   backup_archive="${ORG_BACKUP_DESTINATION}/org-backups/org-latest.zip"
   /usr/bin/zip -T "$backup_archive" >/dev/null
   export ORG_IMAGE_MIGRATION_BACKUP_ARCHIVE="$backup_archive"

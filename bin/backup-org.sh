@@ -310,6 +310,17 @@ if [[ -f "$latest_archive" && "$source_fingerprint" == "$stored_fingerprint" ]];
   exit 0
 fi
 
+# The mirror provides the frequent recovery copy. Avoid rewriting and uploading
+# the complete ZIP more than once in a four-hour window.
+if [[ "${ORG_BACKUP_FORCE_ARCHIVE:-0}" != 1 \
+  && -f "$latest_archive" && "$previous_epoch" =~ ^[0-9]+$ ]] \
+  && [[ "$(recent_key "$previous_epoch")" == "$(recent_key "$now_epoch")" ]]; then
+  prune_snapshots
+  echo "Deferred archive update until the next four-hour window"
+  publish_readable_files
+  exit 0
+fi
+
 source_parent=$(dirname "$source_dir")
 source_name=$(basename "$source_dir")
 (

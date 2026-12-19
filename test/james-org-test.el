@@ -123,6 +123,17 @@ FUNCTION receives the collection root and the absolute Org filename."
       (equal (james/org-image-directory)
              (expand-file-name "images/projects/alpha" root))))))
 
+(ert-deftest james/org-storage-directory-uses-onedrive-safe-components ()
+  (dolist (case '(("Pulse .org" . "images/Pulse")
+                  ("reviews/Q4: Plan #1.org" . "images/reviews/Q4- Plan -1")
+                  ("CON.org" . "images/CON-files")
+                  ("_vti_notes.org" . "images/vtinotes")))
+    (james-test/call-with-org-file
+     (car case)
+     (lambda (root _org-file)
+       (should (equal (james/org-image-directory)
+                      (expand-file-name (cdr case) root)))))))
+
 (ert-deftest james/org-attachment-directory-for-nested-note ()
   (james-test/call-with-org-file
    "projects/alpha.org"
@@ -168,7 +179,11 @@ FUNCTION receives the collection root and the absolute Org filename."
   (should (equal (james/org-image--sanitized-name "My Diagram (Final).PNG")
                  "my-diagram-final.png"))
   (should (equal (james/org-image--sanitized-name "  !!!.JPG")
-                 "image.jpg")))
+                 "image.jpg"))
+  (dolist (name '("quote\"star*.png" "colon:question?.png"
+                  "angles<>pipe|.png" "hash#percent%.png"))
+    (should-not (string-match-p "[\"*:<>?/\\\\|#%]"
+                                (james/org-image--sanitized-name name)))))
 
 (ert-deftest james/org-link-description-adds-document-icons ()
   (dolist (case '(("Quarterly Results.PPTX" "Results" "📊 Results")

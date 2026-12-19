@@ -14,6 +14,21 @@
     "webp")
   "Filename extensions routed through the Org image workflow.")
 
+(defun james/org-image--onedrive-safe-component (component)
+  "Return COMPONENT without names or characters rejected by OneDrive."
+  (let ((case-fold-search t))
+    (setq component (replace-regexp-in-string
+                     "[\"*:<>?/\\\\|#%]+" "-" component)
+          component (replace-regexp-in-string "_vti_" "vti" component)
+          component (string-trim component "[ ]+" "[ .]+"))
+    (when (string-prefix-p "~$" component)
+      (setq component (concat "file-" (substring component 2))))
+    (when (or (member (downcase component)
+                      '(".lock" "con" "prn" "aux" "nul" "desktop.ini"))
+              (string-match-p "\\`\\(?:com\\|lpt\\)[0-9]\\'" component))
+      (setq component (concat component "-files")))
+    (if (string-empty-p component) "files" component)))
+
 (defun james/org-image--sanitized-name (filename)
   "Return a lowercase, filesystem-friendly image name for FILENAME."
   (let* ((filename (file-name-nondirectory filename))
@@ -24,10 +39,11 @@
     (when extension
       (setq extension
             (replace-regexp-in-string "[^[:alnum:]]" "" (downcase extension))))
-    (concat (if (string-empty-p stem) "image" stem)
-            (if (and extension (not (string-empty-p extension)))
-                (concat "." extension)
-              ""))))
+    (james/org-image--onedrive-safe-component
+     (concat (if (string-empty-p stem) "image" stem)
+             (if (and extension (not (string-empty-p extension)))
+                 (concat "." extension)
+               "")))))
 
 (defun james/org-image--unique-name (directory filename)
   "Return an available FILENAME in DIRECTORY, adding a numeric suffix."

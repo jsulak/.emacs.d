@@ -173,10 +173,15 @@ resolved against `org-directory'."
            (first-component (car (split-string relative "[/\\\\]" t))))
       (when (equal first-component "..")
         (user-error "Org file is outside org-directory: %s" org-file))
-      (expand-file-name
-       (file-name-sans-extension relative)
-       (file-name-as-directory
-        (expand-file-name (or storage-root kind) root))))))
+      (let ((storage-relative
+             (mapconcat #'james/org-image--onedrive-safe-component
+                        (split-string (file-name-sans-extension relative)
+                                      "[/\\\\]" t)
+                        "/")))
+        (expand-file-name
+         storage-relative
+         (file-name-as-directory
+          (expand-file-name (or storage-root kind) root)))))))
 
 (defun james/org-image-directory (&optional org-file)
   "Return the image directory for ORG-FILE under `org-directory'."

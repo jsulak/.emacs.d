@@ -242,6 +242,12 @@ before recognition. Image insertion remains usable if recognition fails.
 The macOS `com.james.backup-org` LaunchAgent runs `~/bin/backup-org.sh` every
 30 minutes. Its tracked source is `bin/backup-org.sh`; install updates with
 `install -m 755 ~/.emacs.d/bin/backup-org.sh ~/bin/backup-org.sh`.
+Each run incrementally refreshes the `current/` mirror and readable PDFs. When
+the Org collection changes, `org-latest.zip` is rebuilt at most once per
+four-hour window, limiting full-archive uploads. Daily, weekly, and monthly
+retention selects recovery points from these four-hour archives. Set
+`ORG_BACKUP_FORCE_ARCHIVE=1` for a fresh archive before a destructive operation;
+the image-migration wrapper does this automatically.
 
 Both shell launchers read the ignored `~/.emacs.d/local-org.env`. Keep the
 machine's Org source and backup destination there, rather than in tracked code:
@@ -285,7 +291,8 @@ previously generated PDFs whose sources were deleted. Compilation logs and
 the successful-export manifest live under `org-backups/.state/readable/`.
 The existing launchd stdout/stderr logs contain per-file failures and totals.
 Archive work finishes before the mirror and PDF steps run, including on runs
-where the archive fingerprint is unchanged.
+where the archive fingerprint is unchanged or its update is deferred until the
+next four-hour window.
 
 Run all exports manually, or name specific files for a partial run:
 
